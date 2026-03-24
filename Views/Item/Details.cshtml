@@ -1,0 +1,154 @@
+@model ItemProcessingSystem.Models.Item
+@{
+    ViewBag.Title = "Item Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-info-circle mr-2"></i>Item Details</h2>
+    <div>
+        @if (!Model.IsProcessed)
+        {
+            <a href="@Url.Action("Process", new { id = Model.Id })" class="btn btn-success">
+                <i class="fas fa-cogs mr-1"></i> Process This Item
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">
+                <i class="fas fa-edit mr-1"></i> Edit
+            </a>
+        }
+        <a href="@Url.Action("Index")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left mr-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- ─── Item Info Card ────────────────────────────────────────── -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-box mr-2"></i>Item Information
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">ID</th>
+                        <td>@Model.Id</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td><strong>@Model.Name</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Weight</th>
+                        <td>@Model.Weight.ToString("N2") kg</td>
+                    </tr>
+                    <tr>
+                        <th>Parent</th>
+                        <td>
+                            @if (Model.Parent != null)
+                            {
+                                <a href="@Url.Action("Details", new { id = Model.ParentId })">
+                                    <i class="fas fa-arrow-up mr-1"></i>@Model.Parent.Name
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="badge-root">Root Item</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            @if (Model.IsProcessed)
+                            {
+                                <span class="badge-processed"><i class="fas fa-check mr-1"></i>Processed</span>
+                            }
+                            else
+                            {
+                                <span class="badge-unprocessed"><i class="fas fa-clock mr-1"></i>Pending</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Created</th>
+                        <td>@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Children Card ─────────────────────────────────────────── -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-project-diagram mr-2"></i>
+                Child Items (@(Model.Children != null ? Model.Children.Count : 0))
+            </div>
+            <div class="card-body">
+                @if (Model.Children != null && Model.Children.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Weight</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var child in Model.Children)
+                            {
+                                <tr>
+                                    <td>@child.Name</td>
+                                    <td>@child.Weight.ToString("N2") kg</td>
+                                    <td>
+                                        @if (child.IsProcessed)
+                                        {
+                                            <span class="badge-processed">Processed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-unprocessed">Pending</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Details", new { id = child.Id })"
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="font-weight-bold">
+                                <td>Total Weight Used</td>
+                                <td>@Model.Children.Sum(c => c.Weight).ToString("N2") kg</td>
+                                <td colspan="2">
+                                    of @Model.Weight.ToString("N2") kg
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+                else
+                {
+                    <div class="text-center py-3 text-muted">
+                        <i class="fas fa-leaf d-block mb-2" style="font-size: 2rem;"></i>
+                        <p>No child items yet.</p>
+                        @if (!Model.IsProcessed)
+                        {
+                            <a href="@Url.Action("Process", new { id = Model.Id })" class="btn btn-sm btn-success">
+                                <i class="fas fa-cogs mr-1"></i> Process this item
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

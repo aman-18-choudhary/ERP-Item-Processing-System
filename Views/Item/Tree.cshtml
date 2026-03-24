@@ -1,0 +1,71 @@
+@model IEnumerable<ItemProcessingSystem.Models.Item>
+@{
+    ViewBag.Title = "Item Tree";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-sitemap mr-2"></i>Item Hierarchy Tree</h2>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> Back to List
+    </a>
+</div>
+
+@*
+    ─── HOW RECURSION WORKS HERE ────────────────────────────────────
+    
+    This View renders root items, then calls the _TreeNode partial.
+    _TreeNode renders each item and calls ITSELF for its children.
+    
+    Visualization:
+    1. Tree.cshtml renders root items
+    2. For each root → calls _TreeNode(root.Children)
+    3. _TreeNode renders each child
+    4. If child has children → calls _TreeNode(child.Children)  ← RECURSION!
+    5. Continues until a leaf node (no children) is reached
+    
+    This is the "divide and conquer" approach:
+    Each level of the tree handles itself and delegates deeper levels.
+*@
+
+@if (Model != null && Model.Any())
+{
+    <div class="tree-view">
+        <ul>
+            @foreach (var rootItem in Model)
+            {
+                <li>
+                    <div class="tree-node">
+                        <span class="node-name">
+                            <i class="fas fa-cube mr-1"></i>@rootItem.Name
+                        </span>
+                        <span class="node-weight">@rootItem.Weight.ToString("N2") kg</span>
+                        @if (rootItem.IsProcessed)
+                        {
+                            <span class="badge-processed ml-2">Processed</span>
+                        }
+                        <a href="@Url.Action("Details", new { id = rootItem.Id })"
+                           class="btn btn-sm btn-outline-primary ml-2" style="padding: 2px 8px; font-size: 0.7rem;">
+                            View
+                        </a>
+                    </div>
+                    @if (rootItem.Children != null && rootItem.Children.Any())
+                    {
+                        @Html.Partial("_TreeNode", rootItem.Children)
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-tree fa-3x text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">No items in the tree</h5>
+        <p class="text-muted">Create and process items to build the hierarchy.</p>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-plus mr-1"></i> Create First Item
+        </a>
+    </div>
+}

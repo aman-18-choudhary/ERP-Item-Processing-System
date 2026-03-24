@@ -1,0 +1,219 @@
+@model ItemProcessingSystem.ViewModels.ProcessItemViewModel
+@{
+    ViewBag.Title = "Process Item";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h2><i class="fas fa-cogs mr-2"></i>Process Item</h2>
+    <a href="@Url.Action("Details", new { id = Model.ParentId })" class="btn btn-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Details
+    </a>
+</div>
+
+<!-- ─── PARENT INFO PANEL ─────────────────────────────────────── -->
+<div class="parent-info">
+    <div class="row align-items-center">
+        <div class="col-md-4">
+            <h4><i class="fas fa-box-open mr-2"></i>@Model.ParentName</h4>
+            <p class="mb-0">Parent Weight: <strong>@Model.ParentWeight.ToString("N2") kg</strong></p>
+        </div>
+        <div class="col-md-4 text-center">
+            <small>REMAINING CAPACITY</small>
+            <div class="remaining-weight" id="remainingWeightDisplay">
+                @Model.RemainingWeight.ToString("N2") kg
+            </div>
+        </div>
+        <div class="col-md-4 text-right">
+            <small>STATUS</small>
+            <div style="font-size: 1.1rem;">
+                <i class="fas fa-industry mr-1"></i> Processing...
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ─── VALIDATION ERRORS ─────────────────────────────────────── -->
+@Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+<!-- ─── PROCESS FORM ──────────────────────────────────────────── -->
+@using (Html.BeginForm("Process", "Item", FormMethod.Post, new { id = "processForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ParentId)
+
+    <div class="card">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-plus-circle mr-2"></i>Add Child Items</span>
+            <button type="button" class="btn btn-light btn-sm" id="addRowBtn">
+                <i class="fas fa-plus mr-1"></i> Add Row
+            </button>
+        </div>
+        <div class="card-body">
+            <table class="table" id="childrenTable">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 45%;">Child Name</th>
+                        <th style="width: 35%;">Weight (kg)</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Children.Count; i++)
+                    {
+                        <tr class="child-row">
+                            <td class="row-number">@(i + 1)</td>
+                            <td>
+                                <input type="text"
+                                       name="Children[@i].Name"
+                                       value="@Model.Children[i].Name"
+                                       class="form-control"
+                                       placeholder="Enter child item name"
+                                       required />
+                            </td>
+                            <td>
+                                <input type="number"
+                                       name="Children[@i].Weight"
+                                       value="@Model.Children[i].Weight"
+                                       class="form-control child-weight"
+                                       step="0.01"
+                                       min="0.01"
+                                       placeholder="0.00"
+                                       required />
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-danger remove-row-btn">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="font-weight-bold bg-light">
+                        <td></td>
+                        <td class="text-right">Total Child Weight:</td>
+                        <td id="totalWeight">0.00 kg</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-check-circle mr-2"></i>Process Item
+            </button>
+            <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg ml-2">
+                Cancel
+            </a>
+        </div>
+    </div>
+}
+
+@*
+    ─── JAVASCRIPT: Dynamic Row Management ─────────────────────────
+    
+    WHY JavaScript here?
+    The user needs to add/remove child rows dynamically without 
+    page reload. This is a common pattern in ERP systems.
+    
+    IMPORTANT: MVC Model Binding requires sequential indices:
+    Children[0].Name, Children[1].Name, Children[2].Name
+    If indices have gaps (0, 2), MVC won't bind correctly!
+    That's why we re-index after removing a row.
+*@
+
+@section scripts {
+<script>
+    var parentWeight = @Model.ParentWeight;
+    var existingChildWeight = @(Model.ParentWeight - Model.RemainingWeight);
+    var rowIndex = @Model.Children.Count;
+
+    // ─── Add new child row ───────────────────────────────────────
+    document.getElementById('addRowBtn').addEventListener('click', function () {
+        var tbody = document.querySelector('#childrenTable tbody');
+        var newRow = document.createElement('tr');
+        newRow.className = 'child-row';
+        newRow.innerHTML =
+            '<td class="row-number">' + (rowIndex + 1) + '</td>' +
+            '<td><input type="text" name="Children[' + rowIndex + '].Name" class="form-control" placeholder="Enter child item name" required /></td>' +
+            '<td><input type="number" name="Children[' + rowIndex + '].Weight" class="form-control child-weight" step="0.01" min="0.01" placeholder="0.00" required /></td>' +
+            '<td><button type="button" class="btn btn-sm btn-danger remove-row-btn"><i class="fas fa-times"></i></button></td>';
+
+        tbody.appendChild(newRow);
+        rowIndex++;
+
+        // Attach event listener to the new weight input
+        var newInput = newRow.querySelector('.child-weight');
+        newInput.addEventListener('input', updateTotalWeight);
+
+        // Attach remove handler
+        newRow.querySelector('.remove-row-btn').addEventListener('click', function () {
+            newRow.remove();
+            reindexRows();
+            updateTotalWeight();
+        });
+    });
+
+    // ─── Remove row handler for existing rows ────────────────────
+    document.querySelectorAll('.remove-row-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            // Don't allow removing the last row
+            if (document.querySelectorAll('.child-row').length <= 1) {
+                alert('At least one child item is required.');
+                return;
+            }
+            this.closest('tr').remove();
+            reindexRows();
+            updateTotalWeight();
+        });
+    });
+
+    // ─── Re-index rows after removal ─────────────────────────────
+    // WHY? MVC requires sequential indices: [0], [1], [2]...
+    // If we remove index 1, we need to renumber [0], [2] → [0], [1]
+    function reindexRows() {
+        var rows = document.querySelectorAll('#childrenTable tbody .child-row');
+        rows.forEach(function (row, idx) {
+            row.querySelector('.row-number').textContent = idx + 1;
+            var nameInput = row.querySelector('input[type="text"]');
+            var weightInput = row.querySelector('input[type="number"]');
+            nameInput.name = 'Children[' + idx + '].Name';
+            weightInput.name = 'Children[' + idx + '].Weight';
+        });
+        rowIndex = rows.length;
+    }
+
+    // ─── Calculate total weight in real-time ─────────────────────
+    function updateTotalWeight() {
+        var total = 0;
+        document.querySelectorAll('.child-weight').forEach(function (input) {
+            total += parseFloat(input.value) || 0;
+        });
+
+        document.getElementById('totalWeight').textContent = total.toFixed(2) + ' kg';
+
+        // Update remaining weight display
+        var remaining = parentWeight - existingChildWeight - total;
+        var display = document.getElementById('remainingWeightDisplay');
+        display.textContent = remaining.toFixed(2) + ' kg';
+
+        // Color coding for remaining weight
+        display.className = 'remaining-weight';
+        if (remaining < 0) {
+            display.classList.add('danger');
+        } else if (remaining < parentWeight * 0.2) {
+            display.classList.add('warning');
+        }
+    }
+
+    // Attach weight calculation to existing inputs
+    document.querySelectorAll('.child-weight').forEach(function (input) {
+        input.addEventListener('input', updateTotalWeight);
+    });
+
+    // Initial calculation
+    updateTotalWeight();
+</script>
+}

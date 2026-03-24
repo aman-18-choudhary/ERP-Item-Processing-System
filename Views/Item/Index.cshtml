@@ -1,0 +1,135 @@
+@model IEnumerable<ItemProcessingSystem.ViewModels.ItemViewModel>
+@{
+    ViewBag.Title = "Items";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- ─── PAGE HEADER ───────────────────────────────────────────── -->
+<div class="page-header">
+    <h2><i class="fas fa-boxes mr-2"></i>Items</h2>
+    <a href="@Url.Action("Create")" class="btn btn-primary">
+        <i class="fas fa-plus mr-1"></i> New Item
+    </a>
+</div>
+
+<!-- ─── SEARCH BAR ────────────────────────────────────────────── -->
+<div class="search-bar">
+    @using (Html.BeginForm("Index", "Item", FormMethod.Get, new { @class = "form-inline" }))
+    {
+        <div class="input-group w-100">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search items by name..."
+                   value="@ViewBag.SearchTerm" />
+            <div class="input-group-append">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                @if (!string.IsNullOrEmpty(ViewBag.SearchTerm as string))
+                {
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ─── RESULTS INFO ──────────────────────────────────────────── -->
+@if (!string.IsNullOrEmpty(ViewBag.SearchTerm as string))
+{
+    <p class="text-muted mb-3">
+        <i class="fas fa-filter mr-1"></i>
+        Showing results for "<strong>@ViewBag.SearchTerm</strong>"
+        — @Model.Count() item(s) found
+    </p>
+}
+
+<!-- ─── ITEMS TABLE ───────────────────────────────────────────── -->
+@if (Model.Any())
+{
+    <div class="table-container">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Weight (kg)</th>
+                    <th>Parent</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td><strong>@item.Name</strong></td>
+                        <td>@item.Weight.ToString("N2")</td>
+                        <td>
+                            @if (item.ParentId == null)
+                            {
+                                <span class="badge-root">Root Item</span>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Details", new { id = item.ParentId })">
+                                    @item.ParentName
+                                </a>
+                            }
+                        </td>
+                        <td>
+                            @if (item.IsProcessed)
+                            {
+                                <span class="badge-processed">
+                                    <i class="fas fa-check mr-1"></i>Processed
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge-unprocessed">
+                                    <i class="fas fa-clock mr-1"></i>Pending
+                                </span>
+                            }
+                        </td>
+                        <td>@item.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="action-buttons">
+                            <a href="@Url.Action("Details", new { id = item.Id })"
+                               class="btn btn-sm btn-info" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            @if (!item.IsProcessed)
+                            {
+                                <a href="@Url.Action("Edit", new { id = item.Id })"
+                                   class="btn btn-sm btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="@Url.Action("Process", new { id = item.Id })"
+                                   class="btn btn-sm btn-success" title="Process Item">
+                                    <i class="fas fa-cogs"></i>
+                                </a>
+                            }
+                            <a href="@Url.Action("Delete", new { id = item.Id })"
+                               class="btn btn-sm btn-danger" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">No items found</h5>
+        <p class="text-muted">Start by creating your first item.</p>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-plus mr-1"></i> Create First Item
+        </a>
+    </div>
+}

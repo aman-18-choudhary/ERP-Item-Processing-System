@@ -1,0 +1,63 @@
+@*
+    ─── RECURSIVE PARTIAL VIEW ─────────────────────────────────────
+    
+    THIS IS THE KEY TECHNIQUE: A partial view that calls ITSELF.
+    
+    How it works:
+    1. Receives a collection of Item objects
+    2. Renders each item as a tree node
+    3. If an item has children → calls @Html.Partial("_TreeNode", item.Children)
+    4. This creates the RECURSION — the partial renders itself for deeper levels
+    
+    Base case (recursion stops): When an item has no children
+    Recursive case: Item has children → render them by calling self
+    
+    This mirrors how recursive functions work in code:
+    
+    void RenderTree(List<Item> items) {
+        foreach (var item in items) {
+            Print(item);
+            if (item.Children.Any())
+                RenderTree(item.Children);  // <-- recursion!
+        }
+    }
+*@
+
+@model IEnumerable<ItemProcessingSystem.Models.Item>
+
+<ul>
+    @foreach (var item in Model)
+    {
+        <li>
+            <div class="tree-node">
+                <span class="node-name">
+                    @if (item.Children != null && item.Children.Any())
+                    {
+                        <i class="fas fa-folder-open mr-1" style="color: #f6c23e;"></i>
+                    }
+                    else
+                    {
+                        <i class="fas fa-file mr-1" style="color: #858796;"></i>
+                    }
+                    @item.Name
+                </span>
+                <span class="node-weight">@item.Weight.ToString("N2") kg</span>
+                @if (item.IsProcessed)
+                {
+                    <span class="badge-processed ml-2">Processed</span>
+                }
+                <a href="@Url.Action("Details", "Item", new { id = item.Id })"
+                   class="btn btn-sm btn-outline-primary ml-2" style="padding: 2px 8px; font-size: 0.7rem;">
+                    View
+                </a>
+            </div>
+
+            @* ─── RECURSIVE CALL ────────────────────────────────────── *@
+            @* This is where the magic happens! *@
+            @if (item.Children != null && item.Children.Any())
+            {
+                @Html.Partial("_TreeNode", item.Children)
+            }
+        </li>
+    }
+</ul>

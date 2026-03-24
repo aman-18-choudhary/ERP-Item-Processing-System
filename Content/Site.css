@@ -1,0 +1,356 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ITEM PROCESSING SYSTEM — Custom Styles
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Base ─────────────────────────────────────────────────────── */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.body-content {
+    flex: 1;
+}
+
+/* ─── Navbar ───────────────────────────────────────────────────── */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand {
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+}
+
+/* ─── Cards ────────────────────────────────────────────────────── */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+/* ─── Login Page ───────────────────────────────────────────────── */
+.login-container {
+    max-width: 420px;
+    margin: 80px auto;
+}
+
+.login-container .card {
+    border-top: 4px solid #4e73df;
+}
+
+.login-container .card-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    text-align: center;
+    padding: 1.5rem;
+}
+
+.login-container .card-header h3 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.login-container .card-header i {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* ─── Tables ───────────────────────────────────────────────────── */
+.table-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.table-container .table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(78, 115, 223, 0.05);
+}
+
+/* ─── Badges ───────────────────────────────────────────────────── */
+.badge-processed {
+    background-color: #1cc88a;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-unprocessed {
+    background-color: #f6c23e;
+    color: #333;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-root {
+    background-color: #36b9cc;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+/* ─── Buttons ──────────────────────────────────────────────────── */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #224abe 0%, #1a3a8a 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(78, 115, 223, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #1cc88a 0%, #169b6b 100%);
+    border: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%);
+    border: none;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #36b9cc 0%, #258391 100%);
+    border: none;
+    color: white;
+}
+
+.btn-info:hover {
+    color: white;
+}
+
+/* ─── Search Bar ───────────────────────────────────────────────── */
+.search-bar {
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.search-bar .form-control {
+    border-radius: 6px 0 0 6px;
+    border: 2px solid #e3e6f0;
+}
+
+.search-bar .form-control:focus {
+    border-color: #4e73df;
+    box-shadow: none;
+}
+
+/* ─── Process Page ─────────────────────────────────────────────── */
+.parent-info {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+
+.parent-info h4 {
+    margin-bottom: 0.5rem;
+}
+
+.remaining-weight {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.remaining-weight.warning {
+    color: #f6c23e;
+}
+
+.remaining-weight.danger {
+    color: #e74a3b;
+}
+
+/* ─── Tree View ────────────────────────────────────────────────── */
+.tree-view {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tree-view ul {
+    list-style: none;
+    padding-left: 25px;
+    position: relative;
+}
+
+.tree-view > ul {
+    padding-left: 0;
+}
+
+.tree-view li {
+    position: relative;
+    padding: 8px 0 8px 20px;
+}
+
+.tree-view li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-left: 2px solid #d1d3e2;
+    height: 100%;
+}
+
+.tree-view li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20px;
+    border-top: 2px solid #d1d3e2;
+    width: 15px;
+}
+
+.tree-view li:last-child::before {
+    height: 20px;
+}
+
+.tree-view > ul > li::before,
+.tree-view > ul > li::after {
+    display: none;
+}
+
+.tree-node {
+    display: inline-block;
+    background: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    padding: 8px 16px;
+    transition: all 0.2s ease;
+}
+
+.tree-node:hover {
+    background: #eaecf4;
+    border-color: #4e73df;
+    transform: translateX(3px);
+}
+
+.tree-node .node-name {
+    font-weight: 600;
+    color: #2e59d9;
+}
+
+.tree-node .node-weight {
+    color: #858796;
+    font-size: 0.85rem;
+    margin-left: 8px;
+}
+
+/* ─── Form Styles ──────────────────────────────────────────────── */
+.form-group label {
+    font-weight: 500;
+    color: #5a5c69;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    border: 2px solid #e3e6f0;
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.15);
+}
+
+.field-validation-error {
+    color: #e74a3b;
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.validation-summary-errors {
+    color: #e74a3b;
+}
+
+/* ─── Page Headers ─────────────────────────────────────────────── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+.page-header h2 {
+    font-weight: 700;
+    color: #2e2e2e;
+    margin: 0;
+}
+
+/* ─── Action Buttons Group ─────────────────────────────────────── */
+.action-buttons .btn {
+    margin-left: 4px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+/* ─── Footer ───────────────────────────────────────────────────── */
+.footer {
+    margin-top: auto;
+}
+
+/* ─── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .action-buttons .btn {
+        margin-bottom: 4px;
+    }
+}
